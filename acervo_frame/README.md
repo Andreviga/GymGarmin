@@ -6,6 +6,11 @@ verticais, corta em **3840×2160** sem cortar cabeças nem o assunto principal,
 filtra conteúdo impróprio para a sala, organiza por estilo e envia para o
 Google Drive, na pasta **The Frame/Acervo**.
 
+> **Sem instalar nada:** dá para rodar tudo na nuvem pelo GitHub Actions, com um
+> botão no GitHub (inclusive pelo app do celular). Veja
+> [Rodar na nuvem](#rodar-na-nuvem-github-actions). As instruções abaixo são para
+> rodar no próprio notebook.
+
 ## Instalação (Windows, uma vez só)
 
 1. Instale o **Python 3.12+** em <https://www.python.org/downloads/> e marque
@@ -93,6 +98,41 @@ drive:
 No celular, abra o Google Drive, entre em **The Frame/Acervo/<categoria>**,
 baixe as imagens e envie para a TV pelo **SmartThings** (Modo Arte → Adicionar
 suas fotos).
+
+## Rodar na nuvem (GitHub Actions)
+
+O repositório traz o workflow `.github/workflows/acervo-the-frame.yml`. Ele
+instala tudo num servidor do GitHub, monta o acervo e envia ao seu Drive.
+Repositório público não paga nada; cada execução pode durar até 5 horas.
+
+**Configuração (uma vez só, 10 minutos):**
+
+1. Num computador qualquer, instale o rclone (`winget install Rclone.Rclone`) e
+   rode `rclone config` como na Opção A abaixo, com uma diferença: em
+   **scope** escolha **3** (`drive.file`). Assim o acesso guardado no GitHub
+   enxerga só os arquivos que o próprio rclone criou, e não o resto do seu Drive.
+   Se a pasta "The Frame" já existir no Drive, apague-a antes: o rclone cria a dele.
+2. Rode `rclone config file`. Ele mostra onde está o `rclone.conf`; abra esse
+   arquivo no Bloco de Notas e copie todo o conteúdo.
+3. No GitHub, abra o repositório e vá em **Settings → Secrets and variables →
+   Actions → New repository secret**. Nome: `RCLONE_CONF`. Valor: cole o conteúdo
+   copiado. O segredo fica criptografado e não aparece no código nem nos logs.
+
+**Uso:**
+
+- No GitHub, vá em **Actions → Acervo The Frame → Run workflow**, escolha
+  `teste` (10 obras por fonte a cada execução) ou `completo`, e clique em **Run**.
+- Ao terminar, no seu Drive:
+  - `The Frame/Acervo/<categoria>/` tem as imagens prontas para a TV;
+  - `The Frame/Controle/` tem `contact_sheet.jpg`, `catalogo.csv`, `excluidas.csv` e o log.
+- **Para tirar uma obra, apague a imagem no Drive** (até pelo celular). Na
+  próxima execução ela é registrada como rejeitada, não volta, e o programa
+  completa a quota com outra.
+- O Drive é a memória entre execuções; o cache das consultas fica no próprio GitHub.
+
+Os servidores do GitHub usam IPs compartilhados, e alguns museus limitam esse
+tipo de IP: o Met com 403, a Wikimedia com 429, e às vezes o Art Institute. O
+programa espera e segue em frente. Se uma quota não fechar, rode de novo mais tarde.
 
 ## Configuração (`config.yaml`)
 

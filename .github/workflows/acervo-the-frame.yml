@@ -1,0 +1,105 @@
+# Monta o acervo da The Frame na nuvem e envia ao Google Drive.
+# Rodar: aba Actions → "Acervo The Frame" → Run workflow (dá para fazer pelo app do GitHub).
+# Precisa de um segredo RCLONE_CONF (veja acervo_frame/README.md, seção GitHub Actions).
+name: Acervo The Frame
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "teste = 10 obras por fonte; completo = meta do config.yaml"
+        type: choice
+        options: [teste, completo]
+        default: teste
+
+concurrency: acervo-the-frame
+
+env:
+  REMOTO: gdrive
+  PASTA_ACERVO: "The Frame/Acervo"
+  PASTA_CONTROLE: "The Frame/Controle"
+
+jobs:
+  acervo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: acervo_frame
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: acervo_frame/requirements.txt
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+
+      - name: Configurar rclone
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          if [ -z "$RCLONE_CONF" ]; then
+            echo "::error::Falta o segredo RCLONE_CONF (veja o README, seção GitHub Actions)."
+            exit 1
+          fi
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          rclone lsd "$REMOTO:" > /dev/null
+
+      - name: Restaurar cache das consultas
+        uses: actions/cache/restore@v4
+        with:
+          path: acervo_frame/.cache
+          key: acervo-cache-${{ github.run_id }}
+          restore-keys: acervo-cache-
+
+      - name: Trazer o acervo atual do Drive
+        # O Drive é a "memória" entre execuções: o que você apagar lá não volta.
+        run: |
+          mkdir -p saida/Acervo .cache/miniaturas
+          rclone copy -q --retries 1 "$REMOTO:$PASTA_ACERVO" saida/Acervo --include "*.jpg" || true
+          rclone copy -q --retries 1 "$REMOTO:$PASTA_CONTROLE" saida \
+            --include "catalogo.csv" --include "excluidas.csv" --include "estado.json" || true
+          rclone copy -q --retries 1 "$REMOTO:$PASTA_CONTROLE/miniaturas" .cache/miniaturas || true
+          echo "Obras já no acervo: $(find saida/Acervo -name '*.jpg' | wc -l)"
+
+      - name: Montar o acervo e enviar ao Drive
+        run: |
+          if [ "${{ inputs.modo }}" = "teste" ]; then
+            python acervo.py --teste
+          else
+            python acervo.py
+          fi
+
+      - name: Guardar controle no Drive (catálogo, folha de contato, log)
+        if: always()
+        run: |
+          rclone copy saida "$REMOTO:$PASTA_CONTROLE" \
+            --include "catalogo.csv" --include "excluidas.csv" --include "estado.json" \
+            --include "contact_sheet*.jpg" --include "acervo.log" || true
+          rclone sync .cache/miniaturas "$REMOTO:$PASTA_CONTROLE/miniaturas" || true
+
+      - name: Salvar cache das consultas
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: acervo_frame/.cache
+          key: acervo-cache-${{ github.run_id }}
+
+      - name: Anexar relatórios à execução
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: |
+            acervo_frame/saida/contact_sheet*.jpg
+            acervo_frame/saida/catalogo.csv
+            acervo_frame/saida/excluidas.csv
+            acervo_frame/saida/acervo.log
+          retention-days: 14
