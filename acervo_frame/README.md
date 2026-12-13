@@ -105,18 +105,35 @@ O repositório traz o workflow `.github/workflows/acervo-the-frame.yml`. Ele
 instala tudo num servidor do GitHub, monta o acervo e envia ao seu Drive.
 Repositório público não paga nada; cada execução pode durar até 5 horas.
 
-**Configuração (uma vez só, 10 minutos):**
+**Configuração (uma vez só, 2 minutos):**
 
-1. Num computador qualquer, instale o rclone (`winget install Rclone.Rclone`) e
-   rode `rclone config` como na Opção A abaixo, com uma diferença: em
-   **scope** escolha **3** (`drive.file`). Assim o acesso guardado no GitHub
-   enxerga só os arquivos que o próprio rclone criou, e não o resto do seu Drive.
-   Se a pasta "The Frame" já existir no Drive, apague-a antes: o rclone cria a dele.
-2. Rode `rclone config file`. Ele mostra onde está o `rclone.conf`; abra esse
-   arquivo no Bloco de Notas e copie todo o conteúdo.
-3. No GitHub, abra o repositório e vá em **Settings → Secrets and variables →
-   Actions → New repository secret**. Nome: `RCLONE_CONF`. Valor: cole o conteúdo
-   copiado. O segredo fica criptografado e não aparece no código nem nos logs.
+No Windows, abra o **PowerShell** e cole esta linha:
+
+```powershell
+irm https://raw.githubusercontent.com/Andreviga/GymGarmin/HEAD/acervo_frame/configurar_nuvem.ps1 | iex
+```
+
+O script `configurar_nuvem.ps1`:
+1. instala o rclone, se faltar;
+2. abre o navegador para você entrar na conta Google e clicar em **Permitir**.
+   O acesso vale só para os arquivos que o próprio rclone criar no seu Drive
+   (escopo `drive.file`), não para o resto;
+3. copia a configuração e abre a página do GitHub para criar o secret: em
+   **Name** digite `RCLONE_CONF`, em **Secret** aperte **Ctrl+V** e clique em
+   **Add secret**. Se o GitHub CLI (`gh`) estiver instalado e logado, o script
+   grava o secret sozinho e já oferece disparar o teste.
+
+O secret fica criptografado e não aparece no código nem nos logs. Se a pasta
+"The Frame" já existir no seu Drive, apague-a antes: o rclone cria a dele.
+
+<details><summary>Fazer à mão, sem o script</summary>
+
+1. `winget install Rclone.Rclone`
+2. `rclone config create gdrive drive scope=drive.file` (abre o navegador)
+3. `rclone config show gdrive` e copie o que aparecer
+4. No GitHub: **Settings → Secrets and variables → Actions → New repository
+   secret**, nome `RCLONE_CONF`, valor colado.
+</details>
 
 **Uso:**
 

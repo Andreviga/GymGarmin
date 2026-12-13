@@ -148,3 +148,11 @@ krig
 død
 skibbrud
 laocoon
+
+# --- obras que passaram pelos metadados no primeiro teste (cena de morte,
+#     luta, caça ou queda trágica que o título não deixa claro)
+fim de romance
+stag at sharkey
+last of the buffalo
+phaeton
+phaethon
