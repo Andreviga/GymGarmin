@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 from nucleo.http import ClienteHTTP
 
-DISPONIVEIS = ["artic", "met", "cleveland"]
+DISPONIVEIS = ["artic", "met", "cleveland", "nga", "rijksmuseum", "wikimedia", "smk"]
 
 
 @dataclass

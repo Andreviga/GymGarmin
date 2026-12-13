@@ -1,7 +1,7 @@
 # Configuração do acervo para a Samsung The Frame 43" (4K, 16:9)
 
 # Total de obras desejado (a soma das quotas das fontes é limitada por este número).
-meta_total: 400
+meta_total: 400            # entre 300 e 500 é um bom acervo
 
 saida: saida                 # pasta local (imagens em saida/Acervo/<Categoria>/)
 
@@ -30,6 +30,15 @@ limites_req_por_segundo:
   collectionapi.metmuseum.org: 15   # acima disso o Met responde 403 (limitação)
   images.metmuseum.org: 10
   openaccess-api.clevelandart.org: 5
+  openaccess-cdn.clevelandart.org: 4
+  data.rijksmuseum.nl: 5
+  id.rijksmuseum.nl: 8
+  iiif.micr.io: 4
+  api.nga.gov: 4
+  commons.wikimedia.org: 1   # a Wikimedia pede requisições em série
+  upload.wikimedia.org: 1
+  www.wikidata.org: 2
+  api.smk.dk: 4
 padrao_req_por_segundo: 4
 hosts_403_temporario: [collectionapi.metmuseum.org, images.metmuseum.org]
 validade_cache_dias: 30
@@ -37,7 +46,7 @@ validade_cache_dias: 30
 fontes:
   artic:
     ativo: true
-    quantidade: 120
+    quantidade: 75
     consultas: [painting, landscape, impressionism, "ukiyo-e"]
     so_destaques: true
     classificacoes: [painting, print]
@@ -45,7 +54,7 @@ fontes:
     max_paginas: 10
   met:
     ativo: true
-    quantidade: 120
+    quantidade: 75
     departamentos: [11, 6, 21, 1]   # pinturas europeias, asiática, moderna, americana
     so_destaques: true
     classificacoes: [paintings, prints]
@@ -53,9 +62,34 @@ fontes:
     max_ids_por_departamento: 0      # 0 = todos (a 1ª vez demora; depois fica em cache)
   cleveland:
     ativo: true
-    quantidade: 120
+    quantidade: 60
     tipos: [Painting]
     so_destaques: false        # destaques primeiro (só ~60 pinturas), depois o resto
+  nga:                         # National Gallery of Art (Washington) — dataset no GitHub
+    ativo: true
+    quantidade: 70
+    classificacoes: [Painting]
+    atualizar_dados_dias: 30   # o dataset tem ~175 MB; baixado 1x por mês
+  rijksmuseum:
+    ativo: true
+    quantidade: 60
+    max_objetos: 6000          # ~5 mil pinturas com imagem (1ª vez: ~15 min; depois cache)
+    workers: 4
+  wikimedia:                   # complemento: paisagens brasileiras do séc. XIX etc.
+    ativo: true
+    quantidade: 40
+    contato: ""                # opcional: e-mail ou site para o User-Agent (pedido da Wikimedia)
+    profundidade: 1            # quantos níveis de subcategorias percorrer
+    categorias:
+      - {nome: "Landscape paintings of Brazil", origem: Brazil, profundidade: 2}
+      - {nome: "Landscape paintings from Brazil", origem: Brazil}
+      - {nome: "Landscapes of Brazil in art", origem: Brazil}
+      - {nome: "Landscape paintings by Antônio Parreiras", origem: Brazil}
+      - {nome: "Landscape paintings by Eliseu Visconti", origem: Brazil}
+      - {nome: "Brazilian landscape paintings by Frans Post", origem: Brazil}
+  smk:                         # Dinamarca — não testado daqui (conexão caía); teste em casa
+    ativo: false
+    quantidade: 40
 
 # Categorias. 'prioridade: true' (estilos) vence assim que casar, na ordem abaixo;
 # entre as demais (assuntos) vence a que tiver mais evidência no título e nas tags.
@@ -82,16 +116,20 @@ categorias:
     palavras: [seascape, marine, sea, ocean, harbor, harbour, port, coast, coastal, beach,
                shore, waves, surf, sailboat, sailing, boats, ships, fishing boats, bay,
                zeegezicht, marinha, mar, praia, hav, lighthouse, cliffs]
-  - nome: Cidades
-    palavras: [cityscape, city, town, street, square, piazza, canal, venice, paris, london,
-               rome, amsterdam, new york, bridge,
-               boulevard, cathedral, rooftops, market]
   - nome: Paisagens
     palavras: [landscape, landscapes, mountain, mountains, river, lake, forest, woods, trees,
                valley, field, fields, meadow, garden, countryside, sunset, sunrise, winter,
                snow, waterfall, hills, alps, campagna, wilderness, harvest, harvesters,
                haystacks, wheat, orchard, plain, moonlight, paisagem, landschap, paysage,
                landskab, landskap, maisema]
+  - nome: Cidades
+    palavras: [cityscape, city, town, street, square, piazza, canal, venice, paris, london,
+               rome, amsterdam, new york, bridge,
+               boulevard, cathedral, rooftops, market]
+# Exemplo: pasta só para obras brasileiras (descomente para ativar)
+#  - nome: Brasil
+#    prioridade: true
+#    departamentos: [brazil, brasil]
 padrao_categoria: Outros
 
 drive:

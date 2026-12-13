@@ -26,6 +26,8 @@ class Obra:
     origem: str = ""                # cultura / país / lugar de origem
     destaque: bool = False
     popularidade: float = 0.0       # 0..1, usado no ranking
+    wikidata: str = ""              # Q-id da obra (para medir popularidade)
+    wikidata_artista: str = ""      # Q-id do artista
     headers_imagem: dict[str, str] = field(default_factory=dict)
 
     @property

@@ -175,3 +175,20 @@ class ClienteHTTP:
                 raise ErroHTTP(url, r.status_code, f"arquivo maior que {max_bytes // 2**20} MB")
             partes.append(bloco)
         return b"".join(partes)
+
+    def arquivo(self, url: str, destino: Path, validade_dias: float | None = None) -> Path:
+        """Baixa um arquivo grande (ex.: CSV de dataset) direto para o disco, com cache."""
+        destino = Path(destino)
+        validade = (validade_dias * 86400) if validade_dias is not None else self.validade
+        if destino.exists() and time.time() - destino.stat().st_mtime < validade:
+            return destino
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        log.info("Baixando dataset %s …", url)
+        r = self.requisitar(url, stream=True)
+        assert r is not None
+        tmp = destino.with_suffix(destino.suffix + ".parcial")
+        with tmp.open("wb") as f:
+            for bloco in r.iter_content(1024 * 1024):
+                f.write(bloco)
+        tmp.replace(destino)
+        return destino

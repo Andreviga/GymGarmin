@@ -124,9 +124,8 @@ class Acervo:
         saida: dict[str, list[Candidato]] = defaultdict(list)
         for c in melhores.values():
             saida[c.obra.fonte].append(c)
-        for lista in saida.values():
-            lista.sort(key=lambda c: (c.obra.destaque, c.obra.popularidade,
-                                      (c.obra.largura or 0) * (c.obra.altura or 0)), reverse=True)
+        for fonte, lista in saida.items():
+            saida[fonte] = _diversificar(lista)
         return saida
 
     # ------------------------------------------------------------ etapa 3
@@ -344,6 +343,22 @@ class Acervo:
             f"{self.http.contagem['erros']} com erro",
         ]
         return "\n".join(partes)
+
+
+def _diversificar(lista: list[Candidato], penalidade: float = 0.12) -> list[Candidato]:
+    """Ordena por mérito, mas cada nova obra do mesmo artista perde um pouco de
+    prioridade, para o acervo não vir em blocos de um só pintor."""
+    def merito(c: Candidato) -> float:
+        px = (c.obra.largura or 0) * (c.obra.altura or 0)
+        return (1.0 if c.obra.destaque else 0.0) + c.obra.popularidade + min(px / 50e6, 0.05)
+    ordenada = sorted(lista, key=merito, reverse=True)
+    vistos: Counter = Counter()
+    pontuada = []
+    for c in ordenada:
+        pontuada.append((merito(c) - penalidade * vistos[c.artista], c))
+        vistos[c.artista] += 1
+    pontuada.sort(key=lambda t: t[0], reverse=True)
+    return [c for _, c in pontuada]
 
 
 def _seculo(ano_txt: str) -> int | None:
