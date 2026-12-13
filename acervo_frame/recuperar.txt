@@ -1,0 +1,3 @@
+# Obras que você quer incluir mesmo tendo sido excluídas pelo filtro.
+# Copie aqui a coluna "chave" de saida/excluidas.csv, uma por linha. Ex.:
+# cleveland:12345

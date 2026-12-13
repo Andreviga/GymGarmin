@@ -1,0 +1,149 @@
+# Palavras e expressões que EXCLUEM uma obra (sala de estar / família).
+# Uma por linha. Maiúsculas, acentos e plural simples (s/es) não importam.
+# Procuradas como palavra inteira em título, tags, assuntos, estilo e classificação.
+# Linhas começando com # são comentários. Para recuperar uma obra excluída,
+# copie a coluna "chave" de saida/excluidas.csv para recuperar.txt.
+# Linhas começando com ! são EXCEÇÕES: expressões ignoradas antes da busca
+# (ex.: "!dead tree" deixa passar "Landscape with a Dead Tree").
+
+!dead tree
+!dead beech
+!dead oak
+!dead trees
+!dead sea
+!still life with flowers
+
+# --- nudez
+nude
+nudity
+naked
+nu
+nus
+nue
+nues
+nua
+nuas
+nudo
+nuda
+desnudo
+desnuda
+naakt
+nøgen
+naken
+alaston
+akt
+bathers
+bather
+venus
+odalisque
+odalisca
+leda
+danae
+susanna and the elders
+erotic
+erotica
+shunga
+cupid and psyche
+
+# --- violência, guerra, morte
+battle
+battles
+war
+warfare
+warrior
+soldiers
+army
+siege
+massacre
+slaughter
+death
+dead
+dying
+corpse
+skull
+skeleton
+vanitas
+dead game
+game piece
+hunting trophy
+execution
+executed
+beheading
+decapitation
+judith
+holofernes
+salome
+murder
+killing
+assassination
+suicide
+shooting
+ambush
+attack
+shipwreck
+wreck
+drowning
+drowned
+disaster
+fire at
+burning of
+plague
+torture
+crucifixion
+crucified
+martyrdom
+martyr
+entombment
+lamentation
+pieta
+descent from the cross
+deposition
+massacre of the innocents
+last judgment
+hell
+inferno
+demon
+devil
+witch
+blood
+bloodletting
+sacrifice
+abduction
+rape
+setting fire
+wounded
+wound
+gun
+rifle
+cannon
+sword
+duel
+boxing
+prizefight
+bullfight
+hunt
+hunting
+the hunt
+
+# --- outras línguas comuns nos acervos
+batalha
+guerra
+morte
+morto
+morta
+caveira
+naufrágio
+fuzilamento
+crucificação
+bataille
+guerre
+mort
+naufrage
+slag
+oorlog
+dood
+schipbreuk
+slaget
+krig
+død
+skibbrud

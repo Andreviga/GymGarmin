@@ -1,0 +1,4 @@
+saida/
+.cache/
+__pycache__/
+*.log
