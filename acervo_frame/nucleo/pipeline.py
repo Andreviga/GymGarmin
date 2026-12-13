@@ -228,7 +228,8 @@ class Acervo:
         dados, erro = None, None
         for url in obra.url_imagem:
             try:
-                dados = self.http.baixar(url, headers=obra.headers_imagem or None)
+                dados = self.http.baixar(url, headers=obra.headers_imagem or None,
+                                         tentativas=obra.tentativas_download)
                 break
             except ErroHTTP as e:
                 erro = e

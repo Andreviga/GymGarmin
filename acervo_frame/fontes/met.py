@@ -6,6 +6,7 @@ Atenção: o endpoint /search responde HTTP 410 (desativado). Usamos
 """
 from __future__ import annotations
 
+import math
 from concurrent.futures import ThreadPoolExecutor
 from typing import Iterator
 
@@ -31,7 +32,11 @@ def listar_destaques(ctx: Contexto) -> Iterator[Obra]:
     classifs = [c.lower() for c in cfg.get("classificacoes", CLASSIF_PADRAO)]
     entregues = 0
 
-    for depto in deptos:
+    for n, depto in enumerate(deptos):
+        # divide os candidatos entre os departamentos (mistura de continentes/épocas);
+        # o que um departamento não preencher passa para os seguintes
+        cota_depto = math.ceil((ctx.limite - entregues) / (len(deptos) - n))
+        do_depto = 0
         try:
             lista = ctx.http.json(f"{API}/objects", params={"departmentIds": depto})
         except ErroHTTP as e:
@@ -53,8 +58,11 @@ def listar_destaques(ctx: Contexto) -> Iterator[Obra]:
                     continue
                 yield obra
                 entregues += 1
+                do_depto += 1
                 if entregues >= ctx.limite:
                     return
+                if do_depto >= cota_depto:
+                    break
         finally:
             # cancela consultas pendentes se já temos o suficiente
             ex.shutdown(wait=True, cancel_futures=True)

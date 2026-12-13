@@ -29,6 +29,7 @@ class Obra:
     wikidata: str = ""              # Q-id da obra (para medir popularidade)
     wikidata_artista: str = ""      # Q-id do artista
     headers_imagem: dict[str, str] = field(default_factory=dict)
+    tentativas_download: int = 0    # 0 = padrão do cliente HTTP
 
     @property
     def chave(self) -> str:

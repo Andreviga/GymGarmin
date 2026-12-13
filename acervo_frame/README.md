@@ -49,6 +49,11 @@ python acervo.py --enviar               # só envia ao Drive
 python acervo.py --folha                # só refaz a folha de contato
 ```
 
+**A primeira execução completa demora** (de 30 a 60 minutos): o Met não tem mais
+busca, então o programa consulta obra por obra (~15 por segundo), e o Rijksmuseum
+tem ~5 mil registros. Tudo fica em cache por 30 dias, e as execuções seguintes
+levam poucos minutos.
+
 O programa **retoma de onde parou**. O que já existe é pulado e as consultas às
 APIs ficam em cache (`.cache/`), então pode interromper com Ctrl+C e rodar de
 novo. Para tirar uma obra de que não gostou, apague o arquivo em `saida/Acervo`:
@@ -125,7 +130,7 @@ público ou CC0, com a licença conferida obra a obra.
 | Cleveland Museum of Art | Open Access API | `is_highlight` | ✅ testado |
 | National Gallery of Art (EUA) | dataset no GitHub + IIIF | popularidade no Wikidata | ✅ testado |
 | Rijksmuseum | Data Services (Linked Art) + IIIF, sem chave | popularidade no Wikidata | ✅ testado |
-| Wikimedia Commons | categorias (paisagens brasileiras do séc. XIX etc.), licença lida pela API | uso em páginas da Wikipédia | ✅ testado |
+| Wikimedia Commons | categorias (paisagens brasileiras do séc. XIX etc.), licença lida pela API | uso em páginas da Wikipédia | ✅ testado (usa as miniaturas padrão de 3840/1920 px, como a Wikimedia pede; se aparecer HTTP 429, preencha `contato` em `fontes.wikimedia`) |
 | SMK (Dinamarca) | API aberta, sem chave | — | ⚠️ implementado, mas não consegui testar daqui. Ligue em `config.yaml` (`smk: ativo: true`) e teste |
 
 Avaliadas e deixadas de fora por ora: **Harvard** (exige chave e proíbe guardar

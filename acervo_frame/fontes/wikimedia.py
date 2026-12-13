@@ -84,6 +84,29 @@ def _arquivos(ctx: Contexto, categoria: str, profundidade: int, visitadas: set) 
                 yield p
 
 
+LARGURAS_PADRAO = (3840, 1920)   # tamanhos de miniatura padronizados da Wikimedia
+
+
+def _urls_imagem(ii: dict, largura: int) -> list[str]:
+    """Miniatura padrão grande primeiro (recomendada pela Wikimedia), depois o original
+    e, por último, a miniatura de 1920 px."""
+    original = ii.get("url") or ""
+    thumb = ii.get("thumburl") or ""
+    urls = []
+    if thumb and thumb != original:
+        urls.append(thumb)
+    if original:
+        urls.append(original)
+    w = ii.get("width") or 0
+    m = re.match(r"(https://upload\.wikimedia\.org/wikipedia/commons)/(\w/\w\w)/([^?]+)", original)
+    if m and m.group(3).lower().endswith((".jpg", ".jpeg", ".png")):
+        for lp in LARGURAS_PADRAO:
+            if lp < w and lp < largura + 1:
+                urls.append(f"{m.group(1)}/thumb/{m.group(2)}/{m.group(3)}/{lp}px-{m.group(3)}")
+                break
+    return list(dict.fromkeys(urls))
+
+
 def _limpar(valor: str) -> str:
     texto = re.sub(r"<[^>]+>", " ", valor or "")
     return re.sub(r"\s+", " ", html.unescape(texto)).strip()
@@ -138,12 +161,11 @@ def _converter(p: dict, categoria: str, origem: str, ctx: Contexto) -> Obra | No
     usos = sum(1 for u in p.get("globalusage") or [] if str(u.get("ns", "0")) == "0")
     cats = _limpar((meta.get("Categories") or {}).get("value", "")).split("|")
     nome_cat = categoria.split(":", 1)[-1].replace("_", " ")
-    url = ii.get("thumburl") if ii.get("thumburl") and w > int(
-        ctx.cfg.get("largura_download", 3840)) else ii.get("url")
+    urls = _urls_imagem(ii, int(ctx.cfg.get("largura_download", 3840)))
     return Obra(
         fonte=NOME, museu=MUSEU, id=str(p.get("pageid")),
         titulo=titulo[:200], artista=artista[:80], ano=ano[:40],
-        url_imagem=[u for u in (url, ii.get("url")) if u],
+        url_imagem=urls,
         largura=w, altura=h,
         licenca=licenca,
         link=ii.get("descriptionurl") or "",
@@ -153,4 +175,5 @@ def _converter(p: dict, categoria: str, origem: str, ctx: Contexto) -> Obra | No
         popularidade=min(1.0, usos / 20),
         destaque=usos >= 5,
         headers_imagem=_cabecalhos(ctx),
+        tentativas_download=2,     # a Wikimedia limita downloads: não insistir, usar a alternativa
     )

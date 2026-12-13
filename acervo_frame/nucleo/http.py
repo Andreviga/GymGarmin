@@ -106,17 +106,18 @@ class ClienteHTTP:
     # -- requisições ----------------------------------------------------
     def requisitar(self, url: str, params: dict | None = None,
                    headers: dict | None = None, stream: bool = False,
-                   aceitar_404: bool = False) -> requests.Response | None:
+                   aceitar_404: bool = False, tentativas: int = 0) -> requests.Response | None:
         host = urlsplit(url).hostname or ""
         ultimo: ErroHTTP | None = None
-        for tentativa in range(1, self.tentativas + 1):
+        tentativas = tentativas or self.tentativas
+        for tentativa in range(1, tentativas + 1):
             self._limitador(host).esperar()
             try:
                 r = self._sessao().get(url, params=params, headers=headers,
                                        timeout=self.timeout, stream=stream)
             except requests.RequestException as e:
                 ultimo = ErroHTTP(url, None, type(e).__name__)
-                log.warning("Tentativa %d/%d: %s", tentativa, self.tentativas, ultimo)
+                log.warning("Tentativa %d/%d: %s", tentativa, tentativas, ultimo)
             else:
                 self.contagem["rede"] += 1
                 if r.status_code < 400:
@@ -128,7 +129,9 @@ class ClienteHTTP:
                     (r.status_code == 403 and host in self.hosts_403)
                 if not temporario:
                     break
-                log.debug("Tentativa %d/%d: %s", tentativa, self.tentativas, ultimo)
+                log.debug("Tentativa %d/%d: %s", tentativa, tentativas, ultimo)
+                if tentativa == tentativas:
+                    break
                 espera = r.headers.get("Retry-After")
                 pausa = min(int(espera), 120) if espera and espera.isdigit() else \
                     min(60, 2 ** (tentativa + 1) + random.random())
@@ -164,8 +167,8 @@ class ClienteHTTP:
         return corpo
 
     def baixar(self, url: str, headers: dict | None = None,
-               max_bytes: int = 150 * 1024 * 1024) -> bytes:
-        r = self.requisitar(url, headers=headers, stream=True)
+               max_bytes: int = 150 * 1024 * 1024, tentativas: int = 0) -> bytes:
+        r = self.requisitar(url, headers=headers, stream=True, tentativas=tentativas)
         assert r is not None
         partes, total = [], 0
         for bloco in r.iter_content(1024 * 256):

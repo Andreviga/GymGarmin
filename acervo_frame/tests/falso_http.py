@@ -40,7 +40,7 @@ class HTTPFalso:
             return None
         raise ErroHTTP(url, 404, "Not Found")
 
-    def baixar(self, url, headers=None, max_bytes=0):
+    def baixar(self, url, headers=None, max_bytes=0, tentativas=0):
         self.chamadas.append((url, None, headers))
         if url in self.rotas_bin:
             v = self.rotas_bin[url]
